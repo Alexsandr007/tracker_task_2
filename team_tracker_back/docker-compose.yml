@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  app:
+    container_name: team_tracker_app
+    image: team-tracker-dev
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: >
+      bash -c "/wait && python manage.py makemigrations && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - 80:8000
+    volumes:
+      - ./:/app
+    environment:
+      - WAIT_HOSTS=mysql:${RDS_PORT},${REDIS_HOST}:${REDIS_PORT}
+    env_file:
+      - .env
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - team_tracker_network
+
+  mysql:
+    container_name: team_tracker_mysql
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      - MYSQL_DATABASE=${RDS_DB_NAME}
+      - MYSQL_USER=${RDS_USERNAME}
+      - MYSQL_PASSWORD=${RDS_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${ROOT_PASSWORD}
+    ports:
+      - ${EXTERNAL_PORT}:${RDS_PORT}
+    expose:
+      - ${RDS_PORT}
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+    env_file:
+      - .env
+    networks:
+      - team_tracker_network
+
+  redis:
+    container_name: team_tracker_redis
+    image: redis:7.0
+    restart: unless-stopped
+    ports:
+      - '${REDIS_PORT}:${REDIS_PORT}'
+    command: redis-server --port ${REDIS_PORT} --save 20 1 --loglevel warning --requirepass ${REDIS_PASSWORD}
+    env_file:
+      - .env
+    networks:
+      - team_tracker_network
+
+volumes:
+  mysql_data:
+
+
+networks:
+  team_tracker_network:
+    driver: bridge

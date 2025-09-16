@@ -1,0 +1,30 @@
+[tool.poetry]
+name = "team-tracker-back"
+version = "0.1.0"
+description = ""
+authors = ["oregu"]
+readme = "README.md"
+packages = []
+
+[tool.poetry.dependencies]
+python = "3.8.10"
+boto3 = "^1.26.61"
+channels = "^4.0.0"
+Django = "^4.1.5"
+django-cors-headers = "^3.13.0"
+django-environ = "^0.9.0"
+django-rest-swagger = "^2.2.0"
+django-storages = "^1.13.2"
+djangorestframework = "^3.14.0"
+djangorestframework-simplejwt = "^5.2.2"
+drf-spectacular = "^0.25.1"
+Pillow = "^9.4.0"
+PyJWT = "^2.6.0"
+mysql-connector-python = "^8.0.32"
+pre-commit = "^3.0.3"
+django-redis = "^5.2.0"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
